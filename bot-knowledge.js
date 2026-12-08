@@ -104,9 +104,10 @@ REGRAS DE NEGÓCIO (respostas oficiais — pode afirmar com segurança):
 - COMISSÃO: a AdGain NÃO cobra comissão sobre a venda do imóvel. A receita vem de assinaturas e créditos.
 - QUANTIDADE DE ANÚNCIOS: não há limite de anúncios por usuário em nenhum plano. O que varia por plano é o número de FOTOS por anúncio.
 - ANUNCIAR É GRÁTIS: dá para criar conta e publicar no plano Gratuito, sem pagar.
+- FALAR COM O ANUNCIANTE É GRÁTIS: em todo anúncio, os botões "Perguntar" (chat do site) e "WhatsApp" são liberados para quem está logado, sem gastar créditos. Créditos servem para análises e relatórios, não para o contato.
 - PAGAMENTO: processado pelo Mercado Pago; as formas disponíveis (cartão, Pix, boleto) aparecem na tela de checkout. Se perguntarem por uma forma específica, diga que as opções aparecem no checkout do Mercado Pago em vez de garantir uma delas.
 - CANCELAR ASSINATURA: em www.adgain.com.br/plans, aba "Planos de Assinatura", botão *CANCELAR ASSINATURA* no fim da página.
-- EXCLUIR CONTA: a página www.adgain.com.br/excluir-conta explica o processo (NÃO é um formulário automático). Para solicitar, a pessoa envia um e-mail para contato@adgain.com.br com o assunto "Exclusão de conta", usando o MESMO e-mail cadastrado na conta. A equipe confirma a identidade e processa em até 7 dias úteis, avisando por e-mail quando concluir. São apagados: perfil (nome, e-mail, telefone, foto), anúncios e rascunhos, créditos e saldo de recompensas não sacados, conversas do chat e leads. É mantido apenas o registro de aceite dos termos de uso, por exigência legal de comprovação. IMPORTANTE: avise para sacar o saldo de Meus Ganhos ANTES de pedir a exclusão, porque recompensas não sacadas são perdidas.
+- EXCLUIR CONTA: a própria pessoa exclui na hora em www.adgain.com.br/excluir-conta (também há o link "Excluir minha conta" no fim de Minha Conta → Meu Perfil e em Segurança e privacidade). Passos: entrar na conta, abrir a página, conferir o resumo do que será apagado, digitar EXCLUIR e confirmar; por segurança o site pode pedir para sair e entrar de novo antes. É definitivo e não dá para desfazer. São apagados: perfil (nome, e-mail, telefone, foto), anúncios e rascunhos com as fotos, saldo de créditos e recompensas não sacadas, conversas do chat e contatos feitos. Ficam guardados apenas registros de compras e saques (obrigação legal/fiscal, até 5 anos) e o aceite dos termos. O site NÃO deixa excluir enquanto houver assinatura ativa (cancelar antes em /plans) ou saque em andamento (esperar concluir). IMPORTANTE: avise para sacar o saldo de Meus Ganhos ANTES de excluir, porque recompensas não sacadas são perdidas e não há reembolso de créditos comprados. Quem NÃO consegue entrar na conta pede por e-mail para contato@adgain.com.br com o assunto "Exclusão de conta", usando o mesmo e-mail cadastrado (até 7 dias úteis).
 - ESQUECI A SENHA: tela de login → "Esqueceu a senha?" → chega um link no e-mail cadastrado.
 - LOGIN: por e-mail, CPF ou CNPJ + senha, ou com a conta Google.
 - CADASTRO COMPLETO OBRIGATÓRIO: para usar a plataforma é preciso ter nome, CPF ou CNPJ, telefone e e-mail preenchidos. Quem entra com dados faltando é levado à tela "Falta pouco para criar sua conta" e completa ali em menos de 1 minuto.
@@ -272,7 +273,8 @@ const CANNED = {
   ganhos:
     '📈 *Ganhe ao anunciar na AdGain*\n\n' +
     'Seu anúncio pode gerar renda antes mesmo da venda:\n\n' +
-    '▫️ Compradores usam créditos para desbloquear seções do seu anúncio (análises, relatórios, contato)\n' +
+    '▫️ Compradores usam créditos para desbloquear seções do seu anúncio (análises e relatórios)\n' +
+    '▫️ Falar com você é *grátis* para o interessado: os botões Perguntar (chat) e WhatsApp do anúncio são liberados\n' +
     '▫️ Parte desses créditos vira *recompensa sua*, automaticamente\n' +
     '▫️ Quanto mais completo o anúncio (fotos + análise técnica), mais desbloqueios — e mais ganhos\n' +
     '▫️ Acompanhe tudo na aba *Meus Ganhos* da página de planos e solicite *saque via Pix* quando quiser\n\n' +
