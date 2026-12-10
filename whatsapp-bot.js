@@ -446,6 +446,10 @@ async function handleIncomingMessage(msg, contacts) {
     await flushPendingAlerts(from);
   }
 
+  // Resposta da pesquisa de cadastro ("1".."5", áudio): grava e agradece,
+  // sem cair no menu do robô (onde 1 = planos, 2 = anunciar...)
+  if (await require('./pesquisa-wa').tratarResposta(msg, from, sendText)) return;
+
   // Cliente em modo humano: bot fica em silêncio (a equipe responde pelo app)
   if (humanMode.has(from)) {
     // "menu" reativa o bot

@@ -5445,6 +5445,8 @@ require('./diag-cadastros')(app);
 
 // Campanha por template (marketing pago via Cloud API) — rotas /api/whatsapp/campanha/*
 require('./campanha-wa')(app);
+// Pesquisa "o que te fez se cadastrar?" — rotas /api/whatsapp/pesquisa/*
+require('./pesquisa-wa')(app);
 require('./import-xml')(app);
 
 // Catch-all 404
