@@ -280,8 +280,11 @@ function registerPesquisa(app) {
         alvo.push({ tel, uid: doc.id, nomeCompleto: String(u.displayName || '').trim(), cadastro: paraData(u.createdAt), params: [nome, mes] });
       });
 
-      // cadastros mais recentes primeiro: lembram melhor por que se cadastraram
-      alvo.sort((a, b) => (b.cadastro ? b.cadastro.getTime() : 0) - (a.cadastro ? a.cadastro.getTime() : 0));
+      // sorteio (Fisher-Yates): cada lote pega, ao acaso, quem ainda não recebeu
+      for (let i = alvo.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [alvo[i], alvo[j]] = [alvo[j], alvo[i]];
+      }
 
       const resultados = { ...placar, template: TEMPLATE, teste, aEnviar: alvo.length, enviados: 0, erros: [] };
       const col = db.collection('wa_pesquisa');
