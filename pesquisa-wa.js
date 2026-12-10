@@ -265,7 +265,7 @@ function registerPesquisa(app) {
       usersSnap.forEach((doc) => {
         const u = doc.data() || {};
         const email = String(u.email || '').toLowerCase();
-        if (doc.id === ADMIN_UID || /@adgain-teste\.com$|@example\.com$/.test(email)) return;
+        if ((doc.id === ADMIN_UID && !apenas) || /@adgain-teste\.com$|@example\.com$/.test(email)) return;
         placar.cadastrados++;
         const tel = telefoneWhats(u);
         if (!tel) { placar.semTelefone++; return; }
