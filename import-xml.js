@@ -327,6 +327,27 @@ function mapImovelCarga(I, ownerUid, feedUrl) {
   };
 }
 
+// REGRA DO QUE ENTRA (usada por /api/import/xml e por parceiros-feed.js)
+const normalizarTipo = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function entraNoPortal(listing, formato) {
+  const d = listing?.Details || listing || {};
+  const tipoTxt = formato === 'carga'
+    ? normalizarTipo(s(listing?.TipoImovel) + ' ' + s(listing?.SubTipoImovel))
+    : normalizarTipo(d.PropertyType);
+  // VivaReal: <Title> fica direto no <Listing>; alguns CRMs usam <Details><Title>
+  const titulo = formato === 'carga' ? s(listing?.TituloImovel) : s(d.Title || listing?.Title);
+  const tit = normalizarTipo(titulo).replace(/^[^a-z0-9]+/, '');
+  // Mesma regra do importador do app (xml-import.service.ts → classificarTipo):
+  // 1) primeira palavra do título diz o que o imóvel É ("Casa no Condomínio
+  //    Chácara X" é urbana; "Haras" enviado como Residential/Home é rural);
+  // 2) senão, decide pelo PropertyType.
+  if (/^(fazenda|sitio|chacara|haras|rancho|gleba|estancia|granja|area|terreno|lote|propriedade rural|imovel rural)\b/.test(tit)) return true;
+  if (/^(casa|sobrado|apartamento|apto|cobertura|flat|studio|kitnet|kitchenette|loft|sala|salao|loja|galpao|barracao|predio|edificio|ponto|conjunto|consultorio|garagem|box|hotel|pousada|duplex|triplex|village|bangalo|imovel comercial)\b/.test(tit)) return false;
+  if (!tipoTxt.trim()) return true;
+  return /(rural|fazend|sit[ie]|chac|haras|rancho|agricol|agricultur|farm|ranch|gleba)/.test(tipoTxt)
+    || /(terreno|lote|land)/.test(tipoTxt);
+}
+
 module.exports = function registerImportXml(app) {
   app.get('/api/import/geocode', async (req, res) => {
     if (req.query.t !== PROXY_FEED_TOKEN) return res.sendStatus(403);
@@ -434,25 +455,7 @@ module.exports = function registerImportXml(app) {
     // REGRA DO QUE ENTRA: rurais (fazenda, sítio, chácara, haras…) e
     // terrenos/lotes (urbanos ou rurais) entram; casa/apartamento/comercial
     // ficam de fora. Sem tipo declarado, entra.
-    const normalizar = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const entraNaAdGain = (listing) => {
-      const d = listing?.Details || listing || {};
-      const tipoTxt = formato === 'carga'
-        ? normalizar(s(listing?.TipoImovel) + ' ' + s(listing?.SubTipoImovel))
-        : normalizar(d.PropertyType);
-      // VivaReal: <Title> fica direto no <Listing>; alguns CRMs usam <Details><Title>
-      const titulo = formato === 'carga' ? s(listing?.TituloImovel) : s(d.Title || listing?.Title);
-      const tit = normalizar(titulo).replace(/^[^a-z0-9]+/, '');
-      // Mesma regra do importador do app (xml-import.service.ts → classificarTipo):
-      // 1) primeira palavra do título diz o que o imóvel É ("Casa no Condomínio
-      //    Chácara X" é urbana; "Haras" enviado como Residential/Home é rural);
-      // 2) senão, decide pelo PropertyType.
-      if (/^(fazenda|sitio|chacara|haras|rancho|gleba|estancia|granja|area|terreno|lote|propriedade rural|imovel rural)\b/.test(tit)) return true;
-      if (/^(casa|sobrado|apartamento|apto|cobertura|flat|studio|kitnet|kitchenette|loft|sala|salao|loja|galpao|barracao|predio|edificio|ponto|conjunto|consultorio|garagem|box|hotel|pousada|duplex|triplex|village|bangalo|imovel comercial)\b/.test(tit)) return false;
-      if (!tipoTxt.trim()) return true;
-      return /(rural|fazend|sit[ie]|chac|haras|rancho|agricol|agricultur|farm|ranch|gleba)/.test(tipoTxt)
-        || /(terreno|lote|land)/.test(tipoTxt);
-    };
+    const entraNaAdGain = (listing) => entraNoPortal(listing, formato);
 
     for (const listing of listings.slice(0, teto)) {
       // Registro sem código (comum em feed Carga vazio): ignora
@@ -486,3 +489,6 @@ module.exports = function registerImportXml(app) {
 
   console.log('[import-xml] Rota /api/import/xml registrada');
 };
+
+// Peças reutilizadas pela entrada automática de parceiros (parceiros-feed.js)
+module.exports.helpers = { arr, s, num, mapListing, geocodificar, entraNoPortal, urlDeFeedValida, limparTextoFeed, MAX_FEED_BYTES };
