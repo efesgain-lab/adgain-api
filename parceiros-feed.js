@@ -89,7 +89,9 @@ function contatoDoFeed(listings, nomeCabecalho) {
     const c = l?.ContactInfo; if (!c) continue;
     out.nome = out.nome || s(c.Name) || s(c.OfficeName);
     out.email = out.email || s(c.Email).toLowerCase();
-    out.telefone = out.telefone || soDigitos(c.Telephone);
+    // Telefone de enfeite (99999-9999, 0000-0000…) não vale: o botão de WhatsApp abriria num número que não existe
+    const tel = soDigitos(c.Telephone);
+    out.telefone = out.telefone || (tel.length >= 10 && !/(\d)\1{6,}/.test(tel) ? tel : '');
     out.site = out.site || s(c.Website);
     if (out.nome && out.email && out.telefone) break;
   }

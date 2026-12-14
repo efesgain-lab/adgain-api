@@ -341,7 +341,14 @@ function entraNoPortal(listing, formato) {
   // 1) primeira palavra do título diz o que o imóvel É ("Casa no Condomínio
   //    Chácara X" é urbana; "Haras" enviado como Residential/Home é rural);
   // 2) senão, decide pelo PropertyType.
-  if (/^(fazenda|sitio|chacara|haras|rancho|gleba|estancia|granja|area|terreno|lote|propriedade rural|imovel rural)\b/.test(tit)) return true;
+  if (/^(fazenda|sitio|chacara|haras|rancho|gleba|estancia|granja|propriedade rural|imovel rural)\b/.test(tit)) return true;
+  // "Área", "Terreno" e "Lote" no começo do título são ambíguos: em BH "Área privativa com 178m², 3 quartos"
+  // é apartamento com quintal (103 casos na Novo Lar, 14/12/2026). Se o próprio arquivo diz que é unidade
+  // construída (apartamento, cobertura, studio, flat, sala…), vale o arquivo.
+  if (/^(area|terreno|lote)\b/.test(tit)) {
+    if (/^area privativa\b/.test(tit)) return false;
+    return !/(apart|penthouse|cobertura|studio|flat|condo\b|office|sobrado|kitnet|loft)/.test(tipoTxt);
+  }
   if (/^(casa|sobrado|apartamento|apto|cobertura|flat|studio|kitnet|kitchenette|loft|sala|salao|loja|galpao|barracao|predio|edificio|ponto|conjunto|consultorio|garagem|box|hotel|pousada|duplex|triplex|village|bangalo|imovel comercial)\b/.test(tit)) return false;
   if (!tipoTxt.trim()) return true;
   return /(rural|fazend|sit[ie]|chac|haras|rancho|agricol|agricultur|farm|ranch|gleba)/.test(tipoTxt)
