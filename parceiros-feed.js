@@ -69,7 +69,7 @@ function tipoPeloTitulo(titulo, padrao) {
 
 async function baixarFeed(url) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 60000);
+  const timer = setTimeout(() => ctrl.abort(), 240000); // a Jetimob às vezes leva mais de 1 min num arquivo de 8 MB
   try {
     const r = await fetch(String(url), { redirect: 'follow', signal: ctrl.signal, headers: { 'user-agent': 'AdGain-FeedImporter/1.0 (contato@adgain.com.br)' } });
     if (!r.ok) throw new Error(`o arquivo respondeu HTTP ${r.status}`);
@@ -252,9 +252,10 @@ async function sincronizar(db, id) {
       }
     }
 
-    // O que saiu do arquivo (vendido/retirado no CRM) sai do ar. Só com arquivo
-    // saudável: um arquivo vazio ou truncado não pode derrubar a carteira.
-    if (res.entram > 0) {
+    // O que saiu do arquivo (vendido/retirado no CRM) ou deixou de entrar na regra do portal sai do ar.
+    // Só com arquivo saudável: um arquivo vazio não pode derrubar a carteira. (Era `entram > 0`; mudou
+    // para o arquivo ter imóveis, senão a carteira que só tinha lotes pequenos nunca sairia do ar.)
+    if (res.noArquivo > 0) {
       const meus = await db.collection('properties').where('ownerId', '==', p.uid).get();
       for (const d of meus.docs) {
         const x = d.data();
@@ -324,7 +325,7 @@ module.exports = function registerParceirosFeed(app) {
       if (!p.nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return res.status(422).json({ error: 'o arquivo não traz nome e e-mail da imobiliária — informe nome e email', noArquivo: listings.length, entram });
       // Só olhar (não cria nada): útil para conferir um arquivo antes de cadastrar
       if (b.apenasConferir) return res.json({ conferido: true, ...p, noArquivo: listings.length, entram, jaCadastrado: !!existente });
-      if (!entram) return res.status(422).json({ error: 'nenhum imóvel deste arquivo entra na AdGain (só rurais e terrenos)', nome: p.nome, noArquivo: listings.length, entram: 0 });
+      if (!entram) return res.status(422).json({ error: 'nenhum imóvel deste arquivo entra na AdGain (só rurais, áreas de 1 ha ou mais e terrenos comerciais/industriais)', nome: p.nome, noArquivo: listings.length, entram: 0 });
 
       const conta = existente?.uid ? { uid: existente.uid, criada: !!existente.contaCriadaPorNos } : await garantirConta(db, p);
       await ref.set({

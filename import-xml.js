@@ -327,9 +327,34 @@ function mapImovelCarga(I, ownerUid, feedUrl) {
   };
 }
 
+// FOCO DO PORTAL (decisão do Nilton, 14/12/2026: "lotes estão poluindo; o objetivo são chácaras, sítios e
+// fazendas, além de áreas comerciais"). Depois de passar pela regra de tipo (entraPeloTipo), o imóvel só entra se:
+//   1) é rural (o arquivo diz Farm/Ranch/Agricultural, ou o título começa por fazenda/sítio/chácara/haras/campo…),
+//      de qualquer tamanho; ou
+//   2) é comercial/industrial (o arquivo diz Commercial, ou o título fala em comercial/industrial), de qualquer tamanho; ou
+//   3) é terreno/área com 1 hectare ou mais.
+// Lote residencial com menos de 1 ha fica de fora. Só vale para arquivos no formato VivaReal (com <Details>).
+function noFocoDoPortal(listing) {
+  const d = listing?.Details || {};
+  const tipoTxt = normalizarTipo(d.PropertyType);
+  const tit = normalizarTipo(s(d.Title || listing?.Title)).replace(/^[^a-z0-9]+/, '');
+  if (/(farm|ranch|agric|rural|fazend|sitio|chac|haras)/.test(tipoTxt)) return true;
+  if (/^(fazenda|sitio|chacara|chacrinha|haras|rancho|gleba|estancia|granja|campo|propriedade rural|imovel rural)\b/.test(tit)) return true;
+  if (/commercial|comercial|industrial/.test(tipoTxt) || /\b(comercial|comerciais|industrial|industriais)\b/.test(tit)) return true;
+  let ha = areaHa(d);
+  // Arquivo com unidade errada: o título diz "325 m²" e a área veio como 32,5 ha. Vale o menor.
+  const m = tit.match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?\s*m(?:2|²|etros)/);
+  if (m) { const haTitulo = Number(m[1].replace(/\./g, '')) / 10000; if (haTitulo > 0 && (!ha || haTitulo < ha)) ha = haTitulo; }
+  return ha >= 1;
+}
+
 // REGRA DO QUE ENTRA (usada por /api/import/xml e por parceiros-feed.js)
 const normalizarTipo = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function entraNoPortal(listing, formato) {
+  if (!entraPeloTipo(listing, formato)) return false;
+  return formato === 'carga' ? true : noFocoDoPortal(listing);
+}
+function entraPeloTipo(listing, formato) {
   const d = listing?.Details || listing || {};
   const tipoTxt = formato === 'carga'
     ? normalizarTipo(s(listing?.TipoImovel) + ' ' + s(listing?.SubTipoImovel))
@@ -498,4 +523,4 @@ module.exports = function registerImportXml(app) {
 };
 
 // Peças reutilizadas pela entrada automática de parceiros (parceiros-feed.js)
-module.exports.helpers = { arr, s, num, mapListing, geocodificar, entraNoPortal, urlDeFeedValida, limparTextoFeed, MAX_FEED_BYTES };
+module.exports.helpers = { arr, s, num, mapListing, geocodificar, entraNoPortal, entraPeloTipo, noFocoDoPortal, urlDeFeedValida, limparTextoFeed, MAX_FEED_BYTES };
