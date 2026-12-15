@@ -350,9 +350,13 @@ function noFocoDoPortal(listing) {
 
 // REGRA DO QUE ENTRA (usada por /api/import/xml e por parceiros-feed.js)
 const normalizarTipo = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+// 15/12/2026: o Nilton pediu para NÃO tirar os lotes. A regra de foco (noFocoDoPortal) fica pronta, mas desligada.
+// Só mudar para false com pedido dele: a sincronização diária tira os lotes do ar sozinha.
+const LOTES_PEQUENOS_ENTRAM = true;
 function entraNoPortal(listing, formato) {
   if (!entraPeloTipo(listing, formato)) return false;
-  return formato === 'carga' ? true : noFocoDoPortal(listing);
+  if (LOTES_PEQUENOS_ENTRAM || formato === 'carga') return true;
+  return noFocoDoPortal(listing);
 }
 function entraPeloTipo(listing, formato) {
   const d = listing?.Details || listing || {};
