@@ -450,6 +450,10 @@ async function handleIncomingMessage(msg, contacts) {
   // sem cair no menu do robô (onde 1 = planos, 2 = anunciar...)
   if (await require('./pesquisa-wa').tratarResposta(msg, from, sendText)) return;
 
+  // Empresa de CRM que recebeu nosso convite: grava, repassa ao Nilton e o robô
+  // fica calado (do outro lado costuma haver outro robô)
+  if (await require('./crm-wa').tratarResposta(msg, from, sendText, adminNumbers()[0])) return;
+
   // Cliente em modo humano: bot fica em silêncio (a equipe responde pelo app)
   if (humanMode.has(from)) {
     // "menu" reativa o bot

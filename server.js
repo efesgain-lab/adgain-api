@@ -5447,6 +5447,7 @@ require('./diag-cadastros')(app);
 require('./campanha-wa')(app);
 // Pesquisa "o que te fez se cadastrar?" — rotas /api/whatsapp/pesquisa/*
 require('./pesquisa-wa')(app);
+require('./crm-wa')(app); // convite de integração para empresas de CRM
 require('./parceiros-feed')(app); // carteiras de parceiros (Jetimob): cria conta, publica e sincroniza todo dia
 require('./import-xml')(app);
 
